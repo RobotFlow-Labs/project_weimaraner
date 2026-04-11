@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/hero.png" alt="WEIMARANER Hero" width="100%">
+</p>
+
 # ANIMA WEIMARANER — Wave-10 WARDOG
 
 - Paper: **CAWM-Mamba: IR-Visible Fusion and Compound Adverse Weather**
