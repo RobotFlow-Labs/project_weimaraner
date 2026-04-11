@@ -9,13 +9,11 @@ Provides:
 from __future__ import annotations
 
 import argparse
-import io
 import json
 import logging
 import time
 from pathlib import Path
 
-import numpy as np
 import torch
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
@@ -93,7 +91,8 @@ class WeimaranerHandler(BaseHTTPRequestHandler):
 
         try:
             data = json.loads(body)
-            h, w = data.get("height", 256), data.get("width", 256)
+            h = min(max(int(data.get("height", 256)), 32), 2048)
+            w = min(max(int(data.get("width", 256)), 32), 2048)
 
             # Accept base64 or generate synthetic for testing
             vis = torch.rand(1, 3, h, w)

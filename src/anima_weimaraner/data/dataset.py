@@ -110,9 +110,9 @@ class SyntheticPairDataset(Dataset):
         return self.length
 
     def __getitem__(self, idx: int) -> dict[str, torch.Tensor]:
-        torch.manual_seed(idx)
-        vis = torch.rand(3, self.image_size, self.image_size)
-        ir = torch.rand(3, self.image_size, self.image_size)
+        gen = torch.Generator().manual_seed(idx)
+        vis = torch.rand(3, self.image_size, self.image_size, generator=gen)
+        ir = torch.rand(3, self.image_size, self.image_size, generator=gen)
         target = torch.max(vis, ir)
         return {"visible": vis, "infrared": ir, "target": target, "filename": f"synth_{idx:06d}"}
 

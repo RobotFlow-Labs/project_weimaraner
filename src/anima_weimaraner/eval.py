@@ -6,7 +6,6 @@ import logging
 from dataclasses import dataclass
 
 import torch
-import torch.nn.functional as F
 
 from anima_weimaraner.metrics import FusionMetrics, evaluate_metrics
 from anima_weimaraner.models import CAWMMambaBackbone

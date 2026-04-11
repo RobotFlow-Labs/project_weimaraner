@@ -30,7 +30,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from torch.cuda.amp import GradScaler, autocast
+from torch.amp import GradScaler, autocast
 from torch.utils.tensorboard import SummaryWriter
 
 from anima_weimaraner.config import WeimaranerConfig, load_config
@@ -168,6 +168,7 @@ def train_one_epoch(
     grad_clip: float,
     log_interval: int,
     epoch: int,
+    total_epochs: int,
     writer: SummaryWriter | None,
 ) -> float:
     model.train()
@@ -182,7 +183,7 @@ def train_one_epoch(
         optimizer.zero_grad(set_to_none=True)
 
         if scaler is not None:
-            with autocast(dtype=torch.bfloat16):
+            with autocast("cuda", dtype=torch.bfloat16):
                 out = model(vis, ir)
                 loss = F.l1_loss(out.fused_image, target)
             scaler.scale(loss).backward()
@@ -208,7 +209,7 @@ def train_one_epoch(
         if batch_idx % log_interval == 0:
             logger.info(
                 "[Epoch %d/%d] [Batch %d/%d] loss=%.6f",
-                epoch, 0, batch_idx, len(loader), batch_loss,
+                epoch + 1, total_epochs, batch_idx, len(loader), batch_loss,
             )
 
     return total_loss / max(n_batches, 1)
@@ -325,7 +326,7 @@ def train(config_path: str, resume: str | None = None, max_steps: int | None = N
     scheduler = CosineWarmupScheduler(
         optimizer, tc.warmup_epochs, tc.epochs, tc.min_lr
     )
-    scaler = GradScaler() if (tc.mixed_precision and device == "cuda") else None
+    scaler = GradScaler("cuda") if (tc.mixed_precision and device == "cuda") else None
     early_stop = EarlyStopping(patience=tc.early_stop_patience, min_delta=tc.early_stop_min_delta)
     ckpt_mgr = CheckpointManager(
         cfg.checkpoint.output_dir, keep_best_k=tc.keep_best_k
@@ -359,7 +360,7 @@ def train(config_path: str, resume: str | None = None, max_steps: int | None = N
         t0 = time.time()
         train_loss = train_one_epoch(
             model, loaders["train"], optimizer, scaler, device,
-            tc.grad_clip, tc.log_interval, epoch, writer,
+            tc.grad_clip, tc.log_interval, epoch, tc.epochs, writer,
         )
         train_time = time.time() - t0
 
