@@ -1,0 +1,63 @@
+# Debug config — 5-step smoke test, minimal model
+[project]
+name = "anima_weimaraner"
+codename = "WEIMARANER"
+wave = 10
+theme = "WARDOG"
+
+[paper]
+title = "CAWM-Mamba: IR-Visible Fusion and Compound Adverse Weather"
+arxiv_id = "2603.02560"
+github = "https://github.com/Feecuin/CAWM-Mamba"
+
+[compute]
+backend = "auto"
+batch_size_mlx = 2
+batch_size_cuda = 4
+
+[yolo26]
+model = "yolo26m.pt"
+finetuned = "yolo26m-uav.pt"
+imgsz = 640
+
+[data]
+root = ""
+image_size = 128
+train_ratio = 0.90
+val_ratio = 0.05
+num_workers = 0
+pin_memory = false
+augment = false
+split_seed = 42
+
+[training]
+epochs = 5
+lr = 0.001
+min_lr = 0.000001
+optimizer = "adamw"
+weight_decay = 0.01
+warmup_epochs = 1
+grad_clip = 1.0
+early_stop_patience = 100
+early_stop_min_delta = 0.0001
+plateau_patience = 100
+plateau_factor = 0.5
+seed = 42
+mixed_precision = false
+log_interval = 1
+val_interval = 1
+keep_best_k = 2
+
+[checkpoint]
+output_dir = "/tmp/weimaraner_debug/checkpoints"
+log_dir = "/tmp/weimaraner_debug/logs"
+tensorboard_dir = "/tmp/weimaraner_debug/tensorboard"
+export_dir = "/tmp/weimaraner_debug/exports"
+
+[paths]
+dataset_volume = ""
+papers = "papers/"
+
+weather_embedding_dim = 48
+fusion_channels = 32
+wssb_blocks = 2

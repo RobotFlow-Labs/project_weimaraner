@@ -1,0 +1,66 @@
+# GPU Server training config — L4 23GB VRAM
+# Target: 70-80% VRAM utilization (16-18GB)
+# Use: CUDA_VISIBLE_DEVICES=0 uv run python -m anima_weimaraner.train_loop --config configs/train_cuda.toml
+
+[project]
+name = "anima_weimaraner"
+codename = "WEIMARANER"
+wave = 10
+theme = "WARDOG"
+
+[paper]
+title = "CAWM-Mamba: IR-Visible Fusion and Compound Adverse Weather"
+arxiv_id = "2603.02560"
+github = "https://github.com/Feecuin/CAWM-Mamba"
+
+[compute]
+backend = "cuda"
+batch_size_mlx = 4
+batch_size_cuda = 32   # will be auto-tuned by gpu-batch-finder
+
+[yolo26]
+model = "yolo26m.pt"
+finetuned = "yolo26m-uav.pt"
+imgsz = 640
+
+[data]
+root = "/mnt/train-data/datasets/uav_ir_visible"
+image_size = 256
+train_ratio = 0.90
+val_ratio = 0.05
+num_workers = 8
+pin_memory = true
+augment = true
+split_seed = 42
+
+[training]
+epochs = 100
+lr = 0.001
+min_lr = 0.000001
+optimizer = "adamw"
+weight_decay = 0.01
+warmup_epochs = 5
+grad_clip = 1.0
+early_stop_patience = 10
+early_stop_min_delta = 0.0001
+plateau_patience = 5
+plateau_factor = 0.5
+seed = 42
+mixed_precision = true
+log_interval = 50
+val_interval = 1
+keep_best_k = 2
+
+[checkpoint]
+output_dir = "/mnt/artifacts-datai/checkpoints/project_weimaraner"
+log_dir = "/mnt/artifacts-datai/logs/project_weimaraner"
+tensorboard_dir = "/mnt/artifacts-datai/tensorboard/project_weimaraner"
+export_dir = "/mnt/artifacts-datai/exports/project_weimaraner"
+
+[paths]
+dataset_volume = "/mnt/train-data/datasets"
+papers = "papers/"
+
+weather_embedding_dim = 48
+fusion_channels = 64
+wssb_blocks = 4

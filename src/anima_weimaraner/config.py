@@ -33,15 +33,46 @@ class Yolo26Section(BaseModel):
     imgsz: int = 640
 
 
+class DataSection(BaseModel):
+    root: str = ""
+    image_size: int = 256
+    train_ratio: float = 0.90
+    val_ratio: float = 0.05
+    num_workers: int = 4
+    pin_memory: bool = True
+    augment: bool = True
+    split_seed: int = 42
+
+
 class TrainingSection(BaseModel):
     epochs: int = 100
     lr: float = 1e-3
-    optimizer: str = "musgd"
+    min_lr: float = 1e-6
+    optimizer: str = "adamw"
+    weight_decay: float = 0.01
+    warmup_epochs: int = 5
+    grad_clip: float = 1.0
+    early_stop_patience: int = 10
+    early_stop_min_delta: float = 1e-4
+    plateau_patience: int = 5
+    plateau_factor: float = 0.5
+    seed: int = 42
+    mixed_precision: bool = True
+    log_interval: int = 50
+    val_interval: int = 1
+    keep_best_k: int = 2
+
+
+class CheckpointSection(BaseModel):
+    output_dir: str = "/mnt/artifacts-datai/checkpoints/project_weimaraner"
+    log_dir: str = "/mnt/artifacts-datai/logs/project_weimaraner"
+    tensorboard_dir: str = "/mnt/artifacts-datai/tensorboard/project_weimaraner"
+    export_dir: str = "/mnt/artifacts-datai/exports/project_weimaraner"
 
 
 class PathsSection(BaseModel):
-    dataset_volume: str
-    papers: str
+    dataset_volume: str = ""
+    papers: str = ""
 
 
 class WeimaranerConfig(BaseModel):
@@ -49,8 +80,10 @@ class WeimaranerConfig(BaseModel):
     paper: PaperSection
     compute: ComputeSection
     yolo26: Yolo26Section
-    training: TrainingSection
-    paths: PathsSection
+    data: DataSection = DataSection()
+    training: TrainingSection = TrainingSection()
+    checkpoint: CheckpointSection = CheckpointSection()
+    paths: PathsSection = PathsSection()
     weather_embedding_dim: int = Field(default=48)
     fusion_channels: int = Field(default=64)
     wssb_blocks: int = Field(default=4)

@@ -10,26 +10,54 @@ arxiv_id = "2603.02560"
 github = "https://github.com/Feecuin/CAWM-Mamba"
 
 [compute]
-backend = "auto" # mlx | cuda | auto
+backend = "auto"
 batch_size_mlx = 4
 batch_size_cuda = 16
 
 [yolo26]
-# MANDATORY: all detector baselines in this module use YOLO26.
 model = "yolo26m.pt"
 finetuned = "yolo26m-uav.pt"
 imgsz = 640
 
+[data]
+root = ""
+image_size = 256
+train_ratio = 0.90
+val_ratio = 0.05
+num_workers = 4
+pin_memory = true
+augment = true
+split_seed = 42
+
 [training]
 epochs = 100
 lr = 0.001
-optimizer = "musgd" # aligned with wave policy for YOLO26 pipelines
+min_lr = 0.000001
+optimizer = "adamw"
+weight_decay = 0.01
+warmup_epochs = 5
+grad_clip = 1.0
+early_stop_patience = 10
+early_stop_min_delta = 0.0001
+plateau_patience = 5
+plateau_factor = 0.5
+seed = 42
+mixed_precision = true
+log_interval = 50
+val_interval = 1
+keep_best_k = 2
+
+[checkpoint]
+output_dir = "/mnt/artifacts-datai/checkpoints/project_weimaraner"
+log_dir = "/mnt/artifacts-datai/logs/project_weimaraner"
+tensorboard_dir = "/mnt/artifacts-datai/tensorboard/project_weimaraner"
+export_dir = "/mnt/artifacts-datai/exports/project_weimaraner"
 
 [paths]
-dataset_volume = "/Volumes/AIFlowDev/RobotFlowLabs/datasets/"
-papers = "/Users/ilessio/Development/AIFLOWLABS/projects/anima-modules/april_03_2026/wave-10/project_weimaraner/papers/"
+dataset_volume = ""
+papers = "papers/"
 
-# Stage-0 architecture controls.
+# Architecture controls
 weather_embedding_dim = 48
 fusion_channels = 64
 wssb_blocks = 4
