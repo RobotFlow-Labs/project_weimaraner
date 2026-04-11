@@ -1,0 +1,28 @@
+# WEIMARANER — CUDA training/inference image
+FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 python3.11-venv python3-pip curl git libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:$PATH"
+
+WORKDIR /app
+COPY pyproject.toml .
+RUN uv venv .venv --python python3.11 \
+    && . .venv/bin/activate \
+    && uv pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128 \
+    && uv pip install -e .
+
+COPY . .
+
+ENV ANIMA_BACKEND=cuda
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+CMD [".venv/bin/python", "-m", "anima_weimaraner.serve", "--config", "configs/default.toml"]

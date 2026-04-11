@@ -1,11 +1,15 @@
 version: "3.8"
+
 services:
-  weimaraner:
+  weimaraner-cuda:
     build:
       context: ..
-      dockerfile: docker/Dockerfile
+      dockerfile: docker/Dockerfile.cuda
+    ports:
+      - "8080:8080"
     volumes:
-      - /Volumes/AIFlowDev/RobotFlowLabs/datasets:/data:ro
+      - /mnt/train-data/datasets:/data:ro
+      - /mnt/artifacts-datai/checkpoints/project_weimaraner:/checkpoints:ro
     environment:
       - ANIMA_BACKEND=cuda
     deploy:
@@ -15,3 +19,21 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  weimaraner-mlx:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mlx
+    ports:
+      - "8081:8080"
+    volumes:
+      - /data:/data:ro
+    environment:
+      - ANIMA_BACKEND=cpu
+    profiles:
+      - mlx

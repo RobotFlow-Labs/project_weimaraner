@@ -1,0 +1,121 @@
+# ANIMA Module Manifest — WEIMARANER
+# Auto-detected by anima-infra-main orchestrator
+
+module:
+  name: project_weimaraner
+  codename: WEIMARANER
+  wave: 10
+  theme: WARDOG
+  version: "0.3.0"
+
+paper:
+  title: "CAWM-Mamba: IR-Visible Fusion and Compound Adverse Weather"
+  arxiv_id: "2603.02560"
+  github: "https://github.com/Feecuin/CAWM-Mamba"
+  tier: T2
+  defense_score: 38
+
+capabilities:
+  - ir_visible_fusion
+  - weather_restoration
+  - object_detection_downstream
+
+inputs:
+  - name: visible_frame
+    type: image
+    format: RGB
+    resolution: "256x256"
+  - name: infrared_frame
+    type: image
+    format: RGB
+    resolution: "256x256"
+
+outputs:
+  - name: fused_image
+    type: image
+    format: RGB
+    resolution: "256x256"
+  - name: weather_embedding
+    type: tensor
+    shape: [48]
+  - name: detections
+    type: detection_list
+    optional: true
+
+serve:
+  port: 8080
+  health_endpoint: /health
+  predict_endpoint: /predict
+  info_endpoint: /info
+  docker_image: weimaraner-cuda
+  dockerfile: docker/Dockerfile.cuda
+
+backends:
+  cuda:
+    supported: true
+    mixed_precision: bf16
+    min_vram_gb: 4
+  mlx:
+    supported: true
+    precision: fp32
+  cpu:
+    supported: true
+    precision: fp32
+
+training:
+  optimizer: adamw
+  lr: 0.001
+  epochs: 100
+  early_stopping_patience: 10
+  checkpoint_dir: /mnt/artifacts-datai/checkpoints/project_weimaraner
+  log_dir: /mnt/artifacts-datai/logs/project_weimaraner
+
+datasets:
+  primary:
+    - name: "1.8M Mega UAV"
+      type: internal
+    - name: VisDrone
+      type: public
+    - name: UAVDT
+      type: public
+    - name: DroneVehicle
+      type: public
+    - name: SeaDronesSee
+      type: public
+
+exports:
+  - format: pth
+    status: ready
+  - format: safetensors
+    status: ready
+  - format: onnx
+    status: ready
+  - format: tensorrt_fp16
+    status: pending_training
+  - format: tensorrt_fp32
+    status: pending_training
+
+huggingface:
+  repo: ilessio-aiflowlab/project_weimaraner
+  visibility: private
+
+dependencies:
+  - ultralytics  # YOLO26 detector baseline
+  - torch
+  - safetensors
+  - onnx
+
+ros2:
+  node_name: weimaraner_fusion_node
+  subscriptions:
+    - topic: /camera/visible/image_raw
+      type: sensor_msgs/msg/Image
+    - topic: /camera/infrared/image_raw
+      type: sensor_msgs/msg/Image
+  publications:
+    - topic: /weimaraner/fused_image
+      type: sensor_msgs/msg/Image
+    - topic: /weimaraner/weather_embedding
+      type: std_msgs/msg/Float32MultiArray
+    - topic: /weimaraner/detections
+      type: vision_msgs/msg/Detection2DArray
