@@ -4,17 +4,21 @@ build-backend = "hatchling.build"
 
 [project]
 name = "anima-weimaraner"
-version = "0.2.0"
-description = "ANIMA WEIMARANER — CAWM-Mamba adaptation for UAV defense"
+version = "0.3.0"
+description = "ANIMA WEIMARANER — CAWM-Mamba IR-Visible fusion for UAV defense"
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.0",
     "torchvision",
+    "torchaudio",
     "numpy",
     "opencv-python-headless",
     "pydantic>=2.0",
     "pydantic-settings",
     "ultralytics>=8.3",
+    "safetensors",
+    "onnx",
+    "tensorboard",
 ]
 
 [project.optional-dependencies]
@@ -23,10 +27,19 @@ dev = ["pytest", "ruff", "pre-commit"]
 
 [project.scripts]
 anima-weimaraner = "anima_weimaraner.cli:main"
+anima-weimaraner-train = "anima_weimaraner.train_loop:main"
+anima-weimaraner-serve = "anima_weimaraner.serve:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/anima_weimaraner"]
 
+[tool.uv]
+extra-index-url = ["https://download.pytorch.org/whl/cu128"]
+
 [tool.pytest.ini_options]
 addopts = "-q"
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "B", "UP", "N", "C4"]
